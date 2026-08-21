@@ -16,11 +16,6 @@ try:
     earnings_model = joblib.load(MODEL_PATH)
 except Exception as e:
     raise RuntimeError(f"Failed to load earnings_model: {e}")
-MODEL_PATH = os.getenv("MODEL_PATH", "./app/hours_model.pkl")
-try:
-    hours_model = joblib.load(MODEL_PATH)
-except Exception as e:
-    raise RuntimeError(f"Failed to load hours_model: {e}")
 
 # Load historical data (update path if needed)
 # HISTORICAL_DATA_PATH = "./app/synthetic_driver_data.csv"
@@ -90,12 +85,12 @@ def create_app():
             # Generate features for the requested period
             X_pred = generate_features_for_forecast(hist_json, start, end, wellness_score)
 
-            # Make predictions
+            # Make predictions. The feature order the model was trained on is the
+            # column order of X_pred minus the earnings column it is predicting.
             X_pred['earnings'] = np.abs(earnings_model.predict(X_pred[X_pred.columns.drop(['earnings'])]))
-            X_pred['predicted_hours_worked'] = np.abs(hours_model.predict(X_pred[X_pred.columns]))
 
             # Format output
-            result = X_pred[['earnings', 'predicted_hours_worked']].reset_index()
+            result = X_pred[['earnings']].reset_index()
             result.rename(columns={'timestamp': 'date'}, inplace=True)
             result['date'] = result['date'].dt.strftime('%Y-%m-%d')
 
@@ -108,7 +103,7 @@ def create_app():
         except Exception as e:
             tb_str = traceback.format_exc()
             print(f"init.py traceback: {tb_str}")
-            app.logger.error(f"Error in /chatbot: {str(e)}")
+            app.logger.error(f"Error in /predict/earnings: {str(e)}")
             return jsonify({"error": str(e)}), 500
 
     return app
