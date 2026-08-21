@@ -45,7 +45,7 @@ An XGBoost regressor that forecasts a Gojek/GOTO driver's **daily earnings** in 
 recent earnings history, calendar context, and a self-reported wellness score.
 
 It is the earnings half of the Fairleap forecasting pair. Its output is also the first input feature
-of [`fairleap-v1-laborsupply-xgboost-2k`](https://github.com/Fairleap-AI/fairleap-v1-laborsupply-xgboost-2k),
+of [`fairleap-v1-laborsupply-xgboost-2k`](https://huggingface.co/fairleap-ai/fairleap-v1-laborsupply-xgboost-2k),
 which forecasts hours worked.
 
 ## 📊 Model Details
